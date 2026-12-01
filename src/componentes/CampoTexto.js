@@ -22,27 +22,31 @@ export default function CampoTexto({
         secureTextEntry={senha}
         keyboardType={tipoTeclado}
         autoCapitalize="none"
+        accessible
+        accessibilityLabel={label}
+        accessibilityHint={erro || placeholder}
+        accessibilityState={{ invalid: Boolean(erro) }}
       />
-      {erro ? <Text style={estilos.textoErro}>{erro}</Text> : null}
+      {erro ? <Text style={estilos.textoErro} accessibilityLiveRegion="polite">{erro}</Text> : null}
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   container: {
-    marginBottom: 14,
+    marginBottom: 16,
   },
   label: {
     fontSize: 13,
     color: cores.grafite,
-    marginBottom: 6,
+    marginBottom: 7,
     fontWeight: '600',
   },
   input: {
-    height: 48,
+    height: 50,
     borderWidth: 1,
     borderColor: cores.cinzaClaro,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingHorizontal: 14,
     fontSize: 15,
     backgroundColor: cores.branco,

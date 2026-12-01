@@ -52,6 +52,8 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
     privacy_policy_version = models.CharField(max_length=20, blank=True)
+    default_postal_code = models.CharField(max_length=8, blank=True)
+    price_alerts_enabled = models.BooleanField(default=False)
     objects = UserManager()
 
     USERNAME_FIELD = "email"

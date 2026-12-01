@@ -9,11 +9,13 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .gemini import GeminiConfigurationError, GeminiUpstreamError, gerar_recomendacao_produto
 from .models import Product
+from .gemini import GeminiConfigurationError, GeminiUpstreamError, responder_duvida
+from .ofertas import gerar_ofertas_simuladas, listar_produtos_simulados
 from .serializers import (
     AccountUpdateSerializer,
     AdminUserSerializer,
+    GeminiQuestionSerializer,
     LoginSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -140,13 +142,27 @@ class ProductSearchView(APIView):
         serializer = ProductSearchSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         query = serializer.validated_data["query"]
+        return Response({"query": query, **gerar_ofertas_simuladas(query)})
+
+
+class GeminiQuestionView(APIView):
+    throttle_scope = "gemini_questions"
+
+    def post(self, request):
+        serializer = GeminiQuestionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         try:
-            resultado = gerar_recomendacao_produto(query)
+            answer = responder_duvida(serializer.validated_data["question"])
         except GeminiConfigurationError as error:
             return Response({"detail": str(error)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except GeminiUpstreamError as error:
             return Response({"detail": str(error)}, status=status.HTTP_502_BAD_GATEWAY)
-        return Response({"query": query, **resultado})
+        return Response({"answer": answer})
+
+
+class ProdutosSimuladosView(APIView):
+    def get(self, request):
+        return Response(listar_produtos_simulados())
 
 
 class ProductViewSet(viewsets.ModelViewSet):

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import CartaoProduto from '../componentes/CartaoProduto';
 import { api } from '../servicos/api';
@@ -68,8 +68,15 @@ export default function CategoriaScreen({ route, navigation }) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
-  titulo: { color: cores.grafite, fontSize: 20, fontWeight: '800', marginBottom: 14 },
+  conteudo: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    paddingHorizontal: Platform.OS === 'web' ? 32 : 20,
+    paddingTop: Platform.OS === 'web' ? 32 : 16,
+    paddingBottom: 32,
+  },
+  titulo: { color: cores.grafite, fontSize: Platform.OS === 'web' ? 30 : 20, fontWeight: '800', marginBottom: 14 },
   erro: { color: cores.vermelho, fontSize: 13, marginBottom: 10 },
   mensagem: { color: cores.cinza, fontSize: 13, textAlign: 'center', marginTop: 24 },
 });

@@ -6,6 +6,7 @@ import CadastroScreen from '../screens/CadastroScreen';
 import EsqueceuSenhaScreen from '../screens/EsqueceuSenhaScreen';
 import SystemDesignScreen from '../screens/SystemDesignScreen';
 import BuscaProdutosScreen from '../screens/BuscaProdutosScreen';
+import DuvidasGeminiScreen from '../screens/DuvidasGeminiScreen';
 import FormularioProdutoScreen from '../screens/FormularioProdutoScreen';
 import AbasPrincipais from './AbasPrincipais';
 import CategoriaScreen from '../screens/CategoriaScreen';
@@ -32,6 +33,11 @@ export default function Rotas() {
         <Pilha.Screen name="EsqueceuSenha" component={EsqueceuSenhaScreen} options={{ headerShown: false }} />
         <Pilha.Screen name="SystemDesign" component={SystemDesignScreen} options={{ title: 'System Design' }} />
         <Pilha.Screen name="BuscaProdutos" component={BuscaProdutosScreen} options={{ title: 'Pesquisa de produtos' }} />
+        <Pilha.Screen
+          name="DuvidasGemini"
+          component={DuvidasGeminiScreen}
+          options={{ title: 'Dúvidas com o Gemini' }}
+        />
         <Pilha.Screen name="FormularioProduto" component={FormularioProdutoScreen} options={{ title: 'Produto' }} />
 
         <Pilha.Screen name="Abas" component={AbasPrincipais} options={{ headerShown: false }} />

@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
@@ -36,12 +38,16 @@ class ProductSearchSerializer(serializers.Serializer):
     query = serializers.CharField(min_length=2, max_length=120, trim_whitespace=True)
 
 
+class GeminiQuestionSerializer(serializers.Serializer):
+    question = serializers.CharField(min_length=2, max_length=1200, trim_whitespace=True)
+
+
 class UserSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="first_name", max_length=150)
 
     class Meta:
         model = User
-        fields = ("id", "name", "email")
+        fields = ("id", "name", "email", "default_postal_code", "price_alerts_enabled")
         read_only_fields = ("id",)
 
     def validate_email(self, value):
@@ -86,11 +92,17 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
 class AccountUpdateSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="first_name", max_length=150, required=False)
+    default_postal_code = serializers.CharField(max_length=8, required=False, allow_blank=True)
 
     class Meta:
         model = User
-        fields = ("id", "name", "email")
+        fields = ("id", "name", "email", "default_postal_code", "price_alerts_enabled")
         read_only_fields = ("id",)
+
+    def validate_default_postal_code(self, value):
+        if value and not re.fullmatch(r"\d{8}", value):
+            raise serializers.ValidationError("Informe um CEP válido com 8 números.")
+        return value
 
     def validate_email(self, value):
         email = value.strip().lower()

@@ -105,8 +105,8 @@ export default function CadastroScreen({ navigation }) {
               Nome, e-mail e produtos cadastrados ficam no banco SQLite do backend, no computador
               ou servidor que executa o projeto. A senha é armazenada protegida por hash. A foto
               de perfil fica neste aparelho; imagens dos produtos são enviadas ao servidor do
-              backend. Ao pedir uma orientação, o texto da busca é enviado ao Gemini, serviço do
-              Google. Você pode excluir sua conta e os produtos associados no Perfil.
+              backend. A busca de ofertas usa dados simulados e não envia seu texto a serviços
+              externos. Você pode excluir sua conta e os produtos associados no Perfil.
             </Text>
             <TouchableOpacity
               style={estilos.aceite}
@@ -131,8 +131,16 @@ export default function CadastroScreen({ navigation }) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 28, paddingVertical: 40 },
-  titulo: { fontSize: 24, fontWeight: '800', color: cores.grafite, textAlign: 'center' },
+  conteudo: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    paddingVertical: 40,
+  },
+  titulo: { fontSize: 28, fontWeight: '800', color: cores.grafite, textAlign: 'center' },
   subtitulo: { fontSize: 13, color: cores.cinza, textAlign: 'center', marginTop: 4, marginBottom: 28 },
   formulario: { width: '100%' },
   erroGeral: { color: cores.vermelho, fontSize: 13, marginBottom: 8 },

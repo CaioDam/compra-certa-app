@@ -1,8 +1,9 @@
 import json
 import tempfile
+from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -11,8 +12,8 @@ from django.test import TestCase
 from PIL import Image as PILImage
 from rest_framework.test import APIClient
 
-from .gemini import GeminiConfigurationError, gerar_recomendacao_produto
 from .models import Product
+from .ofertas import gerar_ofertas_simuladas
 
 User = get_user_model()
 
@@ -86,6 +87,27 @@ class AccountApiTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(User.objects.count(), 0)
 
+    def test_account_saves_price_alert_and_default_postal_code(self):
+        user = User.objects.create_user(email="preferencias@example.com", password="SenhaValida!39")
+        self.client.force_authenticate(user)
+
+        updated = self.client.patch(
+            "/api/account/",
+            {"default_postal_code": "12345678", "price_alerts_enabled": True},
+            format="json",
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.data["default_postal_code"], "12345678")
+        self.assertTrue(updated.data["price_alerts_enabled"])
+
+        invalid = self.client.patch(
+            "/api/account/",
+            {"default_postal_code": "1234"},
+            format="json",
+        )
+        self.assertEqual(invalid.status_code, 400)
+        self.assertEqual(self.client.get("/api/account/").data["default_postal_code"], "12345678")
+
     @override_settings(DEBUG=True)
     def test_demo_password_reset_invalidates_token_and_updates_password(self):
         user = User.objects.create_user(email="pessoa@example.com", first_name="Pessoa", password="CertaSenha!39")
@@ -153,8 +175,7 @@ class AccountApiTests(TestCase):
         self.assertEqual(deleted.status_code, 204)
         self.assertFalse(User.objects.filter(email="gerenciada@example.com").exists())
 
-    @override_settings(GEMINI_API_KEY="")
-    def test_product_search_requires_gemini_api_key(self):
+    def test_product_search_returns_simulated_prices_without_external_api(self):
         user = User.objects.create_user(email="pesquisa@example.com", password="SenhaValida!39")
         self.client.force_authenticate(user)
         response = self.client.post(
@@ -162,8 +183,11 @@ class AccountApiTests(TestCase):
             {"query": "Ryzen 7 9700X"},
             format="json",
         )
-        self.assertEqual(response.status_code, 503)
-        self.assertIn("GEMINI_API_KEY", response.data["detail"])
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["simulated"])
+        self.assertEqual(len(response.data["offers"]), 3)
+        self.assertEqual(response.data["best_offer"], response.data["offers"][0])
+        self.assertTrue(response.data["best_offer"]["url"].startswith("https://"))
 
     def test_product_search_requires_authentication(self):
         response = self.client.post(
@@ -173,12 +197,81 @@ class AccountApiTests(TestCase):
         )
         self.assertEqual(response.status_code, 401)
 
+    def test_demo_product_catalog_returns_simulated_prices(self):
+        response = self.client.get("/api/products/demo/")
+        self.assertEqual(response.status_code, 401)
+
+        user = User.objects.create_user(email="demo@example.com", password="SenhaValida!39")
+        self.client.force_authenticate(user)
+        response = self.client.get("/api/products/demo/")
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(len(response.data), 3)
+        self.assertTrue(all(produto["simulated"] for produto in response.data))
+        self.assertTrue(all(len(produto["offers"]) == 3 for produto in response.data))
+        self.assertTrue(all(
+            produto["best_offer"] == produto["offers"][0]
+            for produto in response.data
+        ))
+
     def test_product_search_rejects_short_queries(self):
         user = User.objects.create_user(email="pesquisa@example.com", password="SenhaValida!39")
         self.client.force_authenticate(user)
         response = self.client.post(
             "/api/products/search/",
             {"query": " "},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    @override_settings(GEMINI_API_KEY="test-gemini-key", GEMINI_MODEL="gemini-test")
+    @patch("accounts.gemini.urlopen")
+    def test_gemini_question_returns_answer(self, mock_urlopen):
+        user = User.objects.create_user(email="duvida@example.com", password="SenhaValida!39")
+        self.client.force_authenticate(user)
+        mock_urlopen.return_value.__enter__.return_value.read.return_value = json.dumps({
+            "candidates": [
+                {"content": {"parts": [{"text": "Confira a compatibilidade antes da compra."}]}}
+            ]
+        }).encode("utf-8")
+
+        response = self.client.post(
+            "/api/gemini/questions/",
+            {"question": "Como verifico se uma placa-mãe é compatível?"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["answer"], "Confira a compatibilidade antes da compra.")
+        mock_urlopen.assert_called_once()
+
+    @override_settings(GEMINI_API_KEY="")
+    @patch("accounts.gemini.urlopen")
+    def test_gemini_question_reports_missing_api_key(self, mock_urlopen):
+        user = User.objects.create_user(email="sem-chave@example.com", password="SenhaValida!39")
+        self.client.force_authenticate(user)
+
+        response = self.client.post(
+            "/api/gemini/questions/",
+            {"question": "Como escolho um processador?"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 503)
+        mock_urlopen.assert_not_called()
+
+    def test_gemini_question_requires_authentication_and_valid_input(self):
+        response = self.client.post(
+            "/api/gemini/questions/",
+            {"question": " "},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 401)
+
+        user = User.objects.create_user(email="validacao@example.com", password="SenhaValida!39")
+        self.client.force_authenticate(user)
+        response = self.client.post(
+            "/api/gemini/questions/",
+            {"question": " "},
             format="json",
         )
         self.assertEqual(response.status_code, 400)
@@ -259,14 +352,9 @@ class AccountApiTests(TestCase):
                 self.assertEqual(deleted.status_code, 204)
                 self.assertFalse(caminho_imagem.exists())
 
-    @patch("accounts.views.gerar_recomendacao_produto")
-    def test_product_search_returns_gemini_recommendation(self, mock_search):
+    def test_product_search_returns_sorted_offers_and_savings(self):
         user = User.objects.create_user(email="pesquisa@example.com", password="SenhaValida!39")
         self.client.force_authenticate(user)
-        mock_search.return_value = {
-            "answer": "Compare o consumo de energia do modelo.",
-            "model": "gemini-test",
-        }
 
         response = self.client.post(
             "/api/products/search/",
@@ -276,40 +364,14 @@ class AccountApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["query"], "Ryzen 7 9700X")
-        self.assertEqual(response.data["answer"], "Compare o consumo de energia do modelo.")
-        mock_search.assert_called_once_with("Ryzen 7 9700X")
+        ofertas = response.data["offers"]
+        precos = [Decimal(oferta["price"]) for oferta in ofertas]
+        self.assertEqual(precos, sorted(precos))
+        self.assertEqual(response.data["best_offer"], ofertas[0])
+        economia = precos[-1] - precos[0]
+        self.assertEqual(Decimal(response.data["savings"]), economia)
 
-    @override_settings(GEMINI_API_KEY="test-key", GEMINI_MODEL="gemini-3.6-flash")
-    @patch("accounts.gemini.urlopen")
-    def test_gemini_recommendation_uses_free_model_without_web_search(self, mock_urlopen):
-        mock_response = MagicMock()
-        mock_response.__enter__.return_value = mock_response
-        mock_response.read.return_value = json.dumps({
-            "steps": [
-                {
-                    "type": "model_output",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": "Compare consumo de energia e garantia.",
-                        }
-                    ],
-                }
-            ]
-        }).encode("utf-8")
-        mock_urlopen.return_value = mock_response
-
-        resultado = gerar_recomendacao_produto("Ryzen 7 9700X")
-
-        self.assertEqual(resultado["answer"], "Compare consumo de energia e garantia.")
-        self.assertEqual(resultado["model"], "gemini-3.6-flash")
-        requisicao = mock_urlopen.call_args.args[0]
-        payload = json.loads(requisicao.data)
-        self.assertEqual(payload["model"], "gemini-3.6-flash")
-        self.assertNotIn("tools", payload)
-        self.assertEqual(requisicao.get_header("X-goog-api-key"), "test-key")
-
-    @override_settings(GEMINI_API_KEY="")
-    def test_gemini_search_reports_missing_api_key(self):
-        with self.assertRaises(GeminiConfigurationError):
-            gerar_recomendacao_produto("Ryzen 7 9700X")
+    def test_simulated_offers_are_repeatable_and_encode_the_search_term(self):
+        ofertas = gerar_ofertas_simuladas("Ryzen 7 9700X")
+        self.assertEqual(ofertas, gerar_ofertas_simuladas("Ryzen 7 9700X"))
+        self.assertTrue(all("Ryzen+7+9700X" in oferta["url"] for oferta in ofertas["offers"]))

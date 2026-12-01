@@ -1,4 +1,4 @@
-import { Image, Text, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Image, Text, StyleSheet, TouchableOpacity, View, Platform } from 'react-native';
 import { cores } from '../theme/cores';
 
 export default function CartaoProduto({
@@ -20,47 +20,85 @@ export default function CartaoProduto({
         <TouchableOpacity style={estilos.detalhes} onPress={aoPressionar} activeOpacity={0.75}>
           <Text style={estilos.nome}>{produto.name}</Text>
           {produto.category ? <Text style={estilos.categoria}>{produto.category}</Text> : null}
-          {produto.description ? <Text style={estilos.descricao}>{produto.description}</Text> : null}
+          {produto.description ? (
+            <Text style={estilos.descricao} numberOfLines={Platform.OS === 'web' ? 3 : undefined}>
+              {produto.description}
+            </Text>
+          ) : null}
         </TouchableOpacity>
       </View>
 
       <View style={estilos.acoes}>
         {aoFavoritar ? (
-          <Text style={estilos.acao} onPress={aoFavoritar}>
-            {produto.is_favorite ? 'Remover favorito' : 'Favoritar'}
-          </Text>
+          <TouchableOpacity style={estilos.botaoAcao} onPress={aoFavoritar} accessibilityRole="button">
+            <Text style={estilos.acao}>{produto.is_favorite ? 'Remover favorito' : 'Favoritar'}</Text>
+          </TouchableOpacity>
         ) : null}
         {aoAlternarLista ? (
-          <Text style={estilos.acao} onPress={aoAlternarLista}>
-            {produto.in_shopping_list ? 'Remover da lista' : 'Adicionar à lista'}
-          </Text>
+          <TouchableOpacity style={estilos.botaoAcao} onPress={aoAlternarLista} accessibilityRole="button">
+            <Text style={estilos.acao}>{produto.in_shopping_list ? 'Remover da lista' : 'Adicionar à lista'}</Text>
+          </TouchableOpacity>
         ) : null}
-        {aoEditar ? <Text style={estilos.acao} onPress={aoEditar}>Editar</Text> : null}
-        {aoExcluir ? <Text style={estilos.acaoExcluir} onPress={aoExcluir}>Excluir</Text> : null}
+        {aoEditar ? (
+          <TouchableOpacity style={estilos.botaoAcao} onPress={aoEditar} accessibilityRole="button">
+            <Text style={estilos.acao}>Editar</Text>
+          </TouchableOpacity>
+        ) : null}
+        {aoExcluir ? (
+          <TouchableOpacity style={estilos.botaoAcao} onPress={aoExcluir} accessibilityRole="button">
+            <Text style={estilos.acaoExcluir}>Excluir</Text>
+          </TouchableOpacity>
+        ) : null}
       </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  cartao: { backgroundColor: cores.branco, borderRadius: 12, padding: 14, marginBottom: 10 },
+  cartao: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: cores.branco,
+    borderColor: cores.cinzaClaro,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 12,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '0px 5px 16px rgba(25, 48, 41, 0.06)' }
+      : {}),
+  },
   informacoes: { flexDirection: 'row', alignItems: 'center' },
-  imagem: { width: 72, height: 72, borderRadius: 8, marginRight: 12 },
+  imagem: {
+    width: Platform.OS === 'web' ? 88 : 72,
+    height: Platform.OS === 'web' ? 88 : 72,
+    borderRadius: 12,
+    marginRight: 14,
+  },
   semImagem: {
-    width: 72,
-    height: 72,
-    borderRadius: 8,
+    width: Platform.OS === 'web' ? 88 : 72,
+    height: Platform.OS === 'web' ? 88 : 72,
+    borderRadius: 12,
     backgroundColor: cores.fundo,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   textoSemImagem: { color: cores.cinza, fontSize: 9, textAlign: 'center' },
-  detalhes: { flex: 1 },
+  detalhes: { flex: 1, minWidth: 0 },
   nome: { color: cores.grafite, fontSize: 15, fontWeight: '700' },
   categoria: { color: cores.verdeEscuro, fontSize: 12, marginTop: 4 },
-  descricao: { color: cores.cinza, fontSize: 13, lineHeight: 18, marginTop: 6 },
-  acoes: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 },
-  acao: { color: cores.verdeEscuro, fontSize: 12, fontWeight: '700', marginRight: 16, marginTop: 6 },
-  acaoExcluir: { color: cores.vermelho, fontSize: 12, fontWeight: '700', marginTop: 6 },
+  descricao: { color: cores.cinza, fontSize: 13, lineHeight: 18, marginTop: 6, minWidth: 0 },
+  acoes: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 },
+  botaoAcao: {
+    backgroundColor: cores.verdeClaro,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    marginRight: 8,
+    marginTop: 6,
+    ...(Platform.OS === 'web' ? { cursor: 'pointer' } : {}),
+  },
+  acao: { color: cores.verdeEscuro, fontSize: 12, fontWeight: '700' },
+  acaoExcluir: { color: cores.vermelho, fontSize: 12, fontWeight: '700' },
 });

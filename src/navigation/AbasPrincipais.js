@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Platform } from 'react-native';
 
 import HomeScreen from '../screens/HomeScreen';
 import ListaComprasScreen from '../screens/ListaComprasScreen';
@@ -14,9 +15,31 @@ export default function AbasPrincipais() {
     <Abas.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.verde,
+        tabBarActiveTintColor: cores.verdeEscuro,
         tabBarInactiveTintColor: cores.cinza,
-        tabBarStyle: { height: 58, paddingBottom: 8, paddingTop: 6 },
+        tabBarActiveBackgroundColor: cores.verdeClaro,
+        tabBarLabelPosition: Platform.OS === 'web' ? 'beside-icon' : 'below-icon',
+        tabBarLabelStyle: { fontSize: 13, fontWeight: '700' },
+        tabBarItemStyle: Platform.OS === 'web'
+          ? { borderRadius: 14, marginHorizontal: 6, marginVertical: 10, paddingHorizontal: 12 }
+          : undefined,
+        tabBarStyle: Platform.OS === 'web'
+          ? {
+            position: 'absolute',
+            top: 0,
+            bottom: 'auto',
+            left: 0,
+            right: 0,
+            height: 72,
+            paddingHorizontal: 24,
+            backgroundColor: cores.branco,
+            borderTopWidth: 0,
+            borderBottomWidth: 1,
+            borderBottomColor: cores.cinzaClaro,
+            elevation: 0,
+            zIndex: 10,
+          }
+          : { height: 62, paddingBottom: 8, paddingTop: 6 },
       }}
     >
       <Abas.Screen

@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import CartaoProduto from '../componentes/CartaoProduto';
 import { api } from '../servicos/api';
@@ -40,6 +40,8 @@ export default function FavoritosScreen({ navigation }) {
       style={estilos.tela}
       contentContainerStyle={estilos.conteudo}
       data={produtos}
+      numColumns={Platform.OS === 'web' ? 2 : 1}
+      columnWrapperStyle={Platform.OS === 'web' ? estilos.linhaProdutosWeb : undefined}
       keyExtractor={(produto) => String(produto.id)}
       ListHeaderComponent={
         <>
@@ -66,7 +68,15 @@ export default function FavoritosScreen({ navigation }) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
+  conteudo: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    paddingHorizontal: Platform.OS === 'web' ? 32 : 20,
+    paddingTop: Platform.OS === 'web' ? 96 : 16,
+    paddingBottom: 32,
+  },
+  linhaProdutosWeb: { justifyContent: 'space-between' },
   titulo: { color: cores.grafite, fontSize: 20, fontWeight: '800', marginBottom: 14 },
   erro: { color: cores.vermelho, fontSize: 13, marginBottom: 10 },
   mensagem: { color: cores.cinza, fontSize: 13, textAlign: 'center', marginTop: 24 },

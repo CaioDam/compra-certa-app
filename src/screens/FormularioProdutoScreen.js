@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import Botao from '../componentes/Botao';
 import CampoTexto from '../componentes/CampoTexto';
@@ -54,11 +54,15 @@ export default function FormularioProdutoScreen({ route, navigation }) {
 
   async function salvar() {
     if (!nome.trim()) {
-      setErro('Informe o nome do produto.');
+      setErro('Informe o nome do produto para continuar.');
+      return;
+    }
+    if (nome.trim().length < 2) {
+      setErro('Use pelo menos 2 caracteres no nome do produto.');
       return;
     }
     if (!categoria) {
-      setErro('Escolha uma categoria.');
+      setErro('Escolha uma categoria antes de salvar.');
       return;
     }
 
@@ -73,8 +77,10 @@ export default function FormularioProdutoScreen({ route, navigation }) {
     try {
       if (produto) {
         await api.atualizarProduto(produto.id, dados, imagem);
+        Alert.alert('Produto atualizado', 'As alterações foram salvas com sucesso.');
       } else {
         await api.criarProduto(dados, imagem);
+        Alert.alert('Produto cadastrado', 'O produto foi adicionado à sua conta.');
       }
       navigation.goBack();
     } catch (erroApi) {
@@ -128,8 +134,13 @@ export default function FormularioProdutoScreen({ route, navigation }) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: 20 },
-  titulo: { color: cores.grafite, fontSize: 20, fontWeight: '800', marginBottom: 20 },
+  conteudo: {
+    width: '100%',
+    maxWidth: 820,
+    alignSelf: 'center',
+    padding: Platform.OS === 'web' ? 36 : 20,
+  },
+  titulo: { color: cores.grafite, fontSize: Platform.OS === 'web' ? 30 : 20, fontWeight: '800', marginBottom: 20 },
   rotulo: { color: cores.grafite, fontSize: 13, fontWeight: '600', marginBottom: 8 },
   listaCategorias: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 14 },
   categoria: {

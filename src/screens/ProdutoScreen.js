@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Botao from '../componentes/Botao';
 import { api } from '../servicos/api';
@@ -72,9 +72,14 @@ export default function ProdutoScreen({ route, navigation }) {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: 20 },
+  conteudo: {
+    width: '100%',
+    maxWidth: 900,
+    alignSelf: 'center',
+    padding: Platform.OS === 'web' ? 36 : 20,
+  },
   imagem: { width: '100%', height: 240, borderRadius: 14, marginBottom: 16 },
-  titulo: { color: cores.grafite, fontSize: 22, fontWeight: '800' },
+  titulo: { color: cores.grafite, fontSize: Platform.OS === 'web' ? 32 : 22, fontWeight: '800' },
   categoria: { color: cores.verdeEscuro, fontSize: 14, marginTop: 6 },
   descricao: { color: cores.grafite, fontSize: 15, lineHeight: 22, marginTop: 16 },
   aviso: { color: cores.cinza, fontSize: 13, marginTop: 16 },

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { cores } from '../theme/cores';
 
 const fluxoPrincipal = [
@@ -16,9 +16,14 @@ const fluxoPrincipal = [
 
 const integracoes = [
   {
-    titulo: 'Orientação sobre produtos',
-    tecnologia: 'Gemini · nível gratuito',
-    descricao: 'A API pede orientações gerais ao modelo, sem pesquisa de lojas ou preços atuais.',
+    titulo: 'Comparação de preços',
+    tecnologia: 'Dados simulados',
+    descricao: 'O backend gera ofertas determinísticas para demonstração, sem consultar lojas ou serviços externos.',
+  },
+  {
+    titulo: 'Dúvidas sobre produtos',
+    tecnologia: 'Google Gemini API',
+    descricao: 'As perguntas são enviadas pelo backend usando GEMINI_API_KEY; respostas podem conter erros e não incluem preços ou estoque em tempo real.',
   },
   {
     titulo: 'Contas e persistência',
@@ -44,6 +49,69 @@ const paleta = [
   { nome: 'Cinza claro', valor: cores.cinzaClaro },
   { nome: 'Vermelho', valor: cores.vermelho },
   { nome: 'Amarelo', valor: cores.amarelo },
+];
+
+const heuristicasNielsen = [
+  {
+    numero: '1',
+    nome: 'Visibilidade do status',
+    status: 'Atende',
+    avaliacao: 'Exibe carregamento, erros da API e mensagens quando não há produtos ou resultados.',
+  },
+  {
+    numero: '2',
+    nome: 'Correspondência com o mundo real',
+    status: 'Atende',
+    avaliacao: 'Usa termos familiares como produtos, favoritos, perfil, lista de compras e melhor preço.',
+  },
+  {
+    numero: '3',
+    nome: 'Controle e liberdade',
+    status: 'Atende',
+    avaliacao: 'Botões Voltar e Cancelar estão disponíveis; excluir conta, excluir produto e sair pedem confirmação antes da ação.',
+  },
+  {
+    numero: '4',
+    nome: 'Consistência e padrões',
+    status: 'Atende',
+    avaliacao: 'Botões, campos, cores, cabeçalhos e estados reutilizam componentes e tokens visuais.',
+  },
+  {
+    numero: '5',
+    nome: 'Prevenção de erros',
+    status: 'Atende',
+    avaliacao: 'Cadastro, login, perfil e produto validam campos antes do envio e mostram como corrigir a entrada.',
+  },
+  {
+    numero: '6',
+    nome: 'Reconhecimento em vez de memória',
+    status: 'Atende',
+    avaliacao: 'As categorias, abas e nomes das ações ficam visíveis em vez de exigir memorização.',
+  },
+  {
+    numero: '7',
+    nome: 'Flexibilidade e eficiência',
+    status: 'Atende',
+    avaliacao: 'Pesquisa por orientação, categorias, edição, favoritos, comparação e estado vazio permitem concluir tarefas por caminhos claros.',
+  },
+  {
+    numero: '8',
+    nome: 'Design estético e minimalista',
+    status: 'Atende',
+    avaliacao: 'A interface separa grupos com espaçamento, hierarquia visual e cartões com pouca informação irrelevante.',
+  },
+  {
+    numero: '9',
+    nome: 'Ajuda para reconhecer e recuperar erros',
+    status: 'Atende',
+    avaliacao: 'Os erros indicam a entrada ou ação necessária e oferecem alternativas como cancelar, voltar ou tentar novamente.',
+  },
+  {
+    numero: '10',
+    nome: 'Ajuda e documentação',
+    status: 'Atende',
+    avaliacao: 'A tela System Design explica a arquitetura, segurança e componentes; o app oferece ajuda em ações críticas e mensagens de recuperação.',
+  },
 ];
 
 function CartaoComponente({ titulo, tecnologia, descricao }) {
@@ -108,7 +176,8 @@ export default function SystemDesignScreen() {
 
       <Text style={estilos.secaoTitulo}>Responsabilidades da API</Text>
       <View style={estilos.cartao}>
-        <Text style={estilos.item}>• Chave do Gemini mantida no backend; chamadas sem busca web.</Text>
+        <Text style={estilos.item}>• Ofertas e preços são simulados; links abrem buscas nas lojas e não representam produtos ou cotações reais.</Text>
+        <Text style={estilos.item}>• Dúvidas ao Gemini usam uma chave mantida apenas no backend e têm limite de chamadas para controlar o consumo da API.</Text>
         <Text style={estilos.item}>• Autenticação por token e endpoints protegidos.</Text>
         <Text style={estilos.item}>• Produtos e favoritos separados por usuário autenticado.</Text>
         <Text style={estilos.item}>• Excluir a conta também remove os produtos associados.</Text>
@@ -117,13 +186,36 @@ export default function SystemDesignScreen() {
         <Text style={estilos.item}>• Banco SQLite local; pode ser substituído por PostgreSQL em produção.</Text>
       </View>
 
+      <Text style={estilos.secaoTitulo}>10 heurísticas de Nielsen</Text>
+      {heuristicasNielsen.map((heuristica) => (
+        <View key={heuristica.numero} style={estilos.heuristica}>
+          <View style={estilos.heuristicaCabecalho}>
+            <View style={estilos.numeroHeuristica}><Text style={estilos.numeroHeuristicaTexto}>{heuristica.numero}</Text></View>
+            <Text style={estilos.heuristicaNome}>{heuristica.nome}</Text>
+          </View>
+          <View style={[
+            estilos.status,
+            heuristica.status === 'Atende' ? estilos.statusAtende : estilos.statusParcial,
+          ]}>
+            <Text style={heuristica.status === 'Atende' ? estilos.statusAtendeTexto : estilos.statusParcialTexto}>{heuristica.status}</Text>
+          </View>
+          <Text style={estilos.avaliacao}>{heuristica.avaliacao}</Text>
+        </View>
+      ))}
+
     </ScrollView>
   );
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: 20, paddingBottom: 36 },
+  conteudo: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
+    padding: Platform.OS === 'web' ? 36 : 20,
+    paddingBottom: 40,
+  },
   cabecalho: { marginBottom: 24 },
   sobretitulo: { color: cores.verdeEscuro, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
   titulo: { color: cores.grafite, fontSize: 28, fontWeight: '800', marginTop: 6 },
@@ -157,4 +249,28 @@ const estilos = StyleSheet.create({
   etapaTitulo: { color: cores.grafite, fontSize: 14, fontWeight: '700' },
   linha: { position: 'absolute', top: 28, bottom: 0, left: 13, width: 2, backgroundColor: cores.cinzaClaro },
   item: { color: cores.grafite, fontSize: 13, lineHeight: 20, marginBottom: 8 },
+  heuristica: {
+    backgroundColor: cores.branco,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 8,
+  },
+  heuristicaCabecalho: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  numeroHeuristica: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: cores.grafite,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+  },
+  numeroHeuristicaTexto: { color: cores.branco, fontSize: 12, fontWeight: '800' },
+  heuristicaNome: { flex: 1, color: cores.grafite, fontSize: 14, fontWeight: '700' },
+  status: { alignSelf: 'flex-start', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4, marginBottom: 7 },
+  statusAtende: { backgroundColor: '#DDF4E9' },
+  statusParcial: { backgroundColor: '#FFF1CC' },
+  statusAtendeTexto: { color: cores.verdeEscuro, fontSize: 11, fontWeight: '800' },
+  statusParcialTexto: { color: '#7A5A00', fontSize: 11, fontWeight: '800' },
+  avaliacao: { color: cores.cinza, fontSize: 12, lineHeight: 18 },
 });

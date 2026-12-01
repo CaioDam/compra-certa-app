@@ -5,12 +5,14 @@ from rest_framework.authtoken.views import obtain_auth_token
 from .views import (
     AccountView,
     AdminUserViewSet,
+    GeminiQuestionView,
     LoginView,
     LogoutView,
     PasswordResetConfirmView,
     PasswordResetRequestView,
     ProductViewSet,
     ProductSearchView,
+    ProdutosSimuladosView,
     RegistrationView,
     health_check,
 )
@@ -27,6 +29,8 @@ urlpatterns = [
     path("auth/password-reset/request/", PasswordResetRequestView.as_view(), name="password-reset-request"),
     path("auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password-reset-confirm"),
     path("products/search/", ProductSearchView.as_view(), name="product-search"),
+    path("gemini/questions/", GeminiQuestionView.as_view(), name="gemini-question"),
+    path("products/demo/", ProdutosSimuladosView.as_view(), name="product-demo"),
     path("account/", AccountView.as_view(), name="account"),
     path("", include(router.urls)),
 ]

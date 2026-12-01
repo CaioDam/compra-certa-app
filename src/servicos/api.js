@@ -89,10 +89,15 @@ export const api = {
     return requisitar('/account/');
   },
 
-  atualizarConta({ nome, email }) {
+  atualizarConta({ nome, email, cepPadrao, alertasPreco }) {
     return requisitar('/account/', {
       method: 'PATCH',
-      body: JSON.stringify({ name: nome, email }),
+      body: JSON.stringify({
+        ...(nome !== undefined ? { name: nome } : {}),
+        ...(email !== undefined ? { email } : {}),
+        ...(cepPadrao !== undefined ? { default_postal_code: cepPadrao } : {}),
+        ...(alertasPreco !== undefined ? { price_alerts_enabled: alertasPreco } : {}),
+      }),
     });
   },
 
@@ -122,12 +127,23 @@ export const api = {
     });
   },
 
+  perguntarGemini(question) {
+    return requisitar('/gemini/questions/', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    });
+  },
+
   listarCategorias() {
     return requisitar('/products/categories/');
   },
 
   listarProdutos() {
     return requisitar('/products/');
+  },
+
+  listarProdutosSimulados() {
+    return requisitar('/products/demo/');
   },
 
   listarProdutosPorCategoria(categoria) {

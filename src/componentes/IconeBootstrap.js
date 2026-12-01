@@ -18,6 +18,8 @@ import Sino from 'bootstrap-icons/icons/bell.svg';
 import Comparacao from 'bootstrap-icons/icons/columns-gap.svg';
 import Wifi from 'bootstrap-icons/icons/wifi.svg';
 import SetaDireita from 'bootstrap-icons/icons/arrow-right.svg';
+import Estrelas from 'bootstrap-icons/icons/stars.svg';
+import Mais from 'bootstrap-icons/icons/plus-circle.svg';
 
 const icones = {
   cpu: Cpu,
@@ -40,6 +42,8 @@ const icones = {
   comparacao: Comparacao,
   wifi: Wifi,
   setaDireita: SetaDireita,
+  estrelas: Estrelas,
+  mais: Mais,
 };
 
 export default function IconeBootstrap({ nome, tamanho = 20, cor = '#000000', style }) {
