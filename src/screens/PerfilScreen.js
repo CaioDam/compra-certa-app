@@ -139,6 +139,11 @@ export default function PerfilScreen({ navigation }) {
   }
 
   async function escolherFoto() {
+    if (Platform.OS === 'web') {
+      await escolherDaGaleria();
+      return;
+    }
+
     Alert.alert('Foto de perfil', 'Como você quer adicionar a foto?', [
       { text: 'Tirar foto agora', onPress: tirarFoto },
       { text: 'Escolher da galeria', onPress: escolherDaGaleria },
@@ -147,25 +152,34 @@ export default function PerfilScreen({ navigation }) {
   }
 
   async function tirarFoto() {
-    const permissao = await ImagePicker.requestCameraPermissionsAsync();
+    try {
+      const permissao = await ImagePicker.requestCameraPermissionsAsync();
 
-    if (!permissao.granted) {
-      Alert.alert('Permissão necessária', 'Precisamos da câmera para tirar sua foto.');
-      return;
-    }
+      if (!permissao.granted) {
+        Alert.alert('Permissão necessária', 'Precisamos da câmera para tirar sua foto.');
+        return;
+      }
 
-    const resultado = await ImagePicker.launchCameraAsync({ quality: 0.6, allowsEditing: true });
+      const resultado = await ImagePicker.launchCameraAsync({ quality: 0.6, allowsEditing: true });
 
-    if (!resultado.canceled) {
-      setFoto(resultado.assets[0].uri);
+      if (!resultado.canceled) {
+        setFoto(resultado.assets[0].uri);
+      }
+    } catch (erroImagem) {
+      setErro(erroImagem.message);
     }
   }
 
   async function escolherDaGaleria() {
-    const resultado = await ImagePicker.launchImageLibraryAsync({ quality: 0.6, allowsEditing: true });
+    setErro('');
+    try {
+      const resultado = await ImagePicker.launchImageLibraryAsync({ quality: 0.6, allowsEditing: true });
 
-    if (!resultado.canceled) {
-      setFoto(resultado.assets[0].uri);
+      if (!resultado.canceled) {
+        setFoto(resultado.assets[0].uri);
+      }
+    } catch (erroImagem) {
+      setErro(erroImagem.message);
     }
   }
 
