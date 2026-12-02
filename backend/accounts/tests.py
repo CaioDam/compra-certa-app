@@ -205,9 +205,13 @@ class AccountApiTests(TestCase):
         self.client.force_authenticate(user)
         response = self.client.get("/api/products/demo/")
         self.assertEqual(response.status_code, 200)
-        self.assertGreaterEqual(len(response.data), 3)
+        self.assertEqual(len(response.data), 8)
         self.assertTrue(all(produto["simulated"] for produto in response.data))
         self.assertTrue(all(len(produto["offers"]) == 3 for produto in response.data))
+        self.assertTrue(all(produto["product_url"].startswith("https://") for produto in response.data))
+        self.assertTrue(all(produto["image_url"].startswith("https://") for produto in response.data))
+        self.assertTrue(all(produto["image_source_url"].startswith("https://") for produto in response.data))
+        self.assertTrue(all(produto["image_license_url"].startswith("https://") for produto in response.data))
         self.assertTrue(all(
             produto["best_offer"] == produto["offers"][0]
             for produto in response.data

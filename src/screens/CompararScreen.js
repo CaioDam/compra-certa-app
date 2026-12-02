@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ImagemProdutoDemonstracao from '../componentes/ImagemProdutoDemonstracao';
 import { api } from '../servicos/api';
 import { cores } from '../theme/cores';
 
@@ -45,7 +46,15 @@ export default function CompararScreen({ route }) {
           {erro ? <Text style={estilos.erro}>{erro}</Text> : null}
           {produtoSimulado ? (
             <View style={estilos.ofertas}>
+              <ImagemProdutoDemonstracao produto={produtoSimulado} aoFalharLink={setErro} />
               <Text style={estilos.nome}>{produtoSimulado.name}</Text>
+              <Text style={estilos.categoria}>{produtoSimulado.category}</Text>
+              <TouchableOpacity
+                onPress={() => Linking.openURL(produtoSimulado.product_url).catch((erroLink) => setErro(erroLink.message))}
+                accessibilityRole="link"
+              >
+                <Text style={estilos.link}>Ver página oficial do produto</Text>
+              </TouchableOpacity>
               <Text style={estilos.melhorPreco}>
                 Menor preço: {Number(produtoSimulado.best_offer.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} · {produtoSimulado.best_offer.store}
               </Text>
@@ -65,7 +74,7 @@ export default function CompararScreen({ route }) {
                     onPress={() => Linking.openURL(oferta.url).catch((erroLink) => setErro(erroLink.message))}
                     accessibilityRole="link"
                   >
-                    <Text style={estilos.link}>Abrir busca na loja</Text>
+                    <Text style={estilos.link}>Buscar produto na loja</Text>
                   </TouchableOpacity>
                 </View>
               ))}

@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Image, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import Botao from '../componentes/Botao';
 import CartaoProduto from '../componentes/CartaoProduto';
+import ImagemProdutoDemonstracao from '../componentes/ImagemProdutoDemonstracao';
 import IconeBootstrap from '../componentes/IconeBootstrap';
 import { api } from '../servicos/api';
 import { cores } from '../theme/cores';
@@ -41,6 +42,10 @@ export default function HomeScreen({ navigation }) {
     } catch (erroApi) {
       setErro(erroApi.message);
     }
+  }
+
+  function abrirLink(url) {
+    Linking.openURL(url).catch((erroLink) => setErro(erroLink.message));
   }
 
   function excluirProduto(produto) {
@@ -128,10 +133,14 @@ export default function HomeScreen({ navigation }) {
             {Platform.OS === 'web' ? botoesWeb : null}
             <View style={estilos.secaoSimulados}>
               <Text style={estilos.tituloSecao}>Produtos para comparar</Text>
-              <Text style={estilos.descricaoSecao}>Ofertas de demonstração em três lojas. Valores simulados.</Text>
+              <Text style={estilos.descricaoSecao}>
+                Imagens ilustrativas. Ofertas de demonstração em três lojas; preços simulados. Acesse a página do fabricante para conferir o produto.
+              </Text>
               {produtosSimulados.map((produto) => (
                 <View key={produto.id} style={estilos.cartaoSimulado}>
+                  <ImagemProdutoDemonstracao produto={produto} aoFalharLink={setErro} />
                   <Text style={estilos.nomeSimulado}>{produto.name}</Text>
+                  <Text style={estilos.categoriaSimulada}>{produto.category}</Text>
                   <Text style={estilos.lojaSimulada}>
                     Menor preço: {Number(produto.best_offer.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} · {produto.best_offer.store}
                   </Text>
@@ -142,7 +151,13 @@ export default function HomeScreen({ navigation }) {
                     onPress={() => navigation.navigate('Comparar', { produtoSimulado: produto })}
                     accessibilityRole="button"
                   >
-                    <Text style={estilos.linkComparar}>Ver preços das lojas</Text>
+                    <Text style={estilos.linkComparar}>Comparar preços das lojas</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => abrirLink(produto.product_url)}
+                    accessibilityRole="link"
+                  >
+                    <Text style={estilos.linkComparar}>Ver página oficial do produto</Text>
                   </TouchableOpacity>
                 </View>
               ))}
@@ -311,6 +326,7 @@ const estilos = StyleSheet.create({
     ...(Platform.OS === 'web' ? { boxShadow: '0px 5px 16px rgba(25, 48, 41, 0.06)' } : {}),
   },
   nomeSimulado: { color: cores.grafite, fontSize: 14, fontWeight: '700' },
+  categoriaSimulada: { color: cores.cinza, fontSize: 12, marginTop: 3 },
   lojaSimulada: { color: cores.verdeEscuro, fontSize: 14, fontWeight: '700', marginTop: 9 },
   economiaSimulada: { color: cores.cinza, fontSize: 12, marginTop: 4 },
   linkComparar: { color: cores.verdeEscuro, fontSize: 12, fontWeight: '700', marginTop: 10 },
